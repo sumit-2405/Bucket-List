@@ -1,6 +1,5 @@
 import { databases, appwriteConfig, ID, Query } from './appwrite';
 
-// ─── Place Interface ───────────────────────────────────────────────
 export interface Place {
     $id?: string;
     name: string;
@@ -14,7 +13,6 @@ export interface Place {
     createdAt?: string;
 }
 
-// ─── SharedList Interface ──────────────────────────────────────────
 export interface SharedList {
     $id?: string;
     ownerId: string;
@@ -23,9 +21,8 @@ export interface SharedList {
     createdAt?: string;
 }
 
-// ─── Helper: Generate Invite Code ──────────────────────────────────
 function generateInviteCode(): string {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous chars
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';
     for (let i = 0; i < 8; i++) {
         code += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -33,14 +30,11 @@ function generateInviteCode(): string {
     return code;
 }
 
-// ─── Database Functions ────────────────────────────────────────────
 export const db = {
-    // ── Places ──────────────────────────────────────────────────────
 
-    // Get all places for a user (own + shared)
     getPlaces: async (userId: string): Promise<Place[]> => {
         try {
-            // 1. Get user's own places
+
             const ownPlaces = await databases.listDocuments(
                 appwriteConfig.databaseId,
                 appwriteConfig.collectionId,
@@ -50,10 +44,8 @@ export const db = {
                 ]
             );
 
-            // 2. Get IDs of owners who shared with this user
             const sharedOwnerIds = await db.getSharedOwnerIds(userId);
 
-            // 3. Fetch places from each shared owner
             let sharedPlaces: Place[] = [];
             for (const ownerId of sharedOwnerIds) {
                 const response = await databases.listDocuments(
@@ -74,7 +66,6 @@ export const db = {
         }
     },
 
-    // Add a new place
     addPlace: async (place: Place): Promise<Place | null> => {
         try {
             const payload = { ...place, createdAt: new Date().toISOString() };
@@ -91,7 +82,6 @@ export const db = {
         }
     },
 
-    // Update an existing place
     updatePlace: async (documentId: string, placeUpdate: Partial<Place>): Promise<Place | null> => {
         try {
             const response = await databases.updateDocument(
@@ -107,7 +97,6 @@ export const db = {
         }
     },
 
-    // Delete a place
     deletePlace: async (documentId: string): Promise<boolean> => {
         try {
             await databases.deleteDocument(
@@ -122,9 +111,6 @@ export const db = {
         }
     },
 
-    // ── Sharing ─────────────────────────────────────────────────────
-
-    // Create a new share invite
     createShareInvite: async (ownerId: string): Promise<SharedList | null> => {
         try {
             const inviteCode = generateInviteCode();
@@ -145,10 +131,9 @@ export const db = {
         }
     },
 
-    // Accept an invite code
     acceptInvite: async (inviteCode: string, userId: string): Promise<SharedList | null> => {
         try {
-            // Find the invite by code
+
             const response = await databases.listDocuments(
                 appwriteConfig.databaseId,
                 appwriteConfig.sharedCollectionId,
@@ -161,17 +146,14 @@ export const db = {
 
             const invite = response.documents[0];
 
-            // Don't allow owner to accept their own invite
             if (invite.ownerId === userId) {
                 throw new Error('You cannot accept your own invite');
             }
 
-            // Check if already accepted by someone
             if (invite.sharedWithUserId && invite.sharedWithUserId !== '') {
                 throw new Error('This invite has already been used');
             }
 
-            // Accept the invite
             const updated = await databases.updateDocument(
                 appwriteConfig.databaseId,
                 appwriteConfig.sharedCollectionId,
@@ -186,7 +168,6 @@ export const db = {
         }
     },
 
-    // Get owner IDs whose lists are shared with this user
     getSharedOwnerIds: async (userId: string): Promise<string[]> => {
         try {
             const response = await databases.listDocuments(
@@ -201,7 +182,6 @@ export const db = {
         }
     },
 
-    // Get all invites created by this user
     getMyInvites: async (ownerId: string): Promise<SharedList[]> => {
         try {
             const response = await databases.listDocuments(
@@ -216,7 +196,6 @@ export const db = {
         }
     },
 
-    // Get all lists this user has joined
     getJoinedLists: async (userId: string): Promise<SharedList[]> => {
         try {
             const response = await databases.listDocuments(
@@ -231,7 +210,6 @@ export const db = {
         }
     },
 
-    // Exit a shared list (clear the sharedWithUserId)
     exitSharedList: async (documentId: string): Promise<boolean> => {
         try {
             await databases.updateDocument(

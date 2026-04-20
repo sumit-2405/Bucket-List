@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { db, SharedList } from '@/lib/db';
 import { Button } from '@/components/ui/button';
@@ -23,19 +23,19 @@ export function ShareDialog() {
     const [existingInvites, setExistingInvites] = useState<SharedList[]>([]);
     const [loadingInvites, setLoadingInvites] = useState(false);
 
-    useEffect(() => {
-        if (isOpen && user) {
-            loadInvites();
-        }
-    }, [isOpen, user]);
-
-    const loadInvites = async () => {
+    const loadInvites = useCallback(async () => {
         if (!user) return;
         setLoadingInvites(true);
         const invites = await db.getMyInvites(user.$id);
         setExistingInvites(invites);
         setLoadingInvites(false);
-    };
+    }, [user]);
+
+    useEffect(() => {
+        if (isOpen && user) {
+            loadInvites();
+        }
+    }, [isOpen, user, loadInvites]);
 
     const handleGenerateCode = async () => {
         if (!user) return;
@@ -72,7 +72,7 @@ export function ShareDialog() {
                 </DialogHeader>
 
                 <div className="space-y-5 py-4">
-                    {/* Generate new code */}
+
                     <div className="text-center">
                         <Button
                             onClick={handleGenerateCode}
@@ -83,7 +83,6 @@ export function ShareDialog() {
                         </Button>
                     </div>
 
-                    {/* Show newly generated code */}
                     {inviteCode && (
                         <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-center">
                             <p className="text-xs text-zinc-500 mb-2 uppercase tracking-wider font-medium">Your Invite Code</p>
@@ -97,7 +96,6 @@ export function ShareDialog() {
                         </div>
                     )}
 
-                    {/* Existing invites */}
                     {!loadingInvites && existingInvites.length > 0 && (
                         <div className="border-t border-zinc-100 pt-4">
                             <h4 className="text-sm font-semibold text-zinc-700 mb-3 flex items-center gap-2">

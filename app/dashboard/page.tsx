@@ -23,11 +23,9 @@ function DashboardContent() {
     const [isCreatingSession, setIsCreatingSession] = useState(false);
     const [joinedLists, setJoinedLists] = useState<SharedList[]>([]);
 
-    // For Editing
     const [editingPlace, setEditingPlace] = useState<Place | null>(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-    // Handle OAuth callback: extract userId and secret from URL params to create a session
     useEffect(() => {
         const userId = searchParams.get('userId');
         const secret = searchParams.get('secret');
@@ -36,7 +34,7 @@ function DashboardContent() {
             setIsCreatingSession(true);
             account.createSession(userId, secret)
                 .then(() => {
-                    // Remove query params from the URL
+
                     window.location.href = '/dashboard';
                 })
                 .catch((err) => {
@@ -76,7 +74,7 @@ function DashboardContent() {
         const success = await db.exitSharedList(listId);
         if (success) {
             setJoinedLists(joinedLists.filter(l => l.$id !== listId));
-            loadPlaces(); // Refresh to remove shared places
+            loadPlaces();
         }
     };
 
@@ -143,7 +141,6 @@ function DashboardContent() {
                 </div>
             </motion.div>
 
-            {/* Show joined lists with exit option */}
             {joinedLists.length > 0 && (
                 <motion.div
                     className="mb-8 bg-white/70 backdrop-blur-sm rounded-2xl border border-zinc-200/50 p-4 shadow-sm"
@@ -198,7 +195,6 @@ function DashboardContent() {
                 </div>
             )}
 
-            {/* Hidden Edit Dialog trigger controlled by state */}
             {editingPlace && (
                 <PlaceFormDialog
                     initialData={editingPlace}

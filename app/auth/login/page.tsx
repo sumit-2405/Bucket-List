@@ -24,9 +24,13 @@ export default function LoginPage() {
 
         try {
             await loginWithEmail(email, password);
-            router.push('/dashboard'); // Change to appropriate path
-        } catch (err: any) {
-            setError(err.message || 'Failed to login');
+            router.push('/dashboard');
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError('Failed to login');
+            }
         } finally {
             setLoading(false);
         }
@@ -97,7 +101,7 @@ export default function LoginPage() {
                 </CardContent>
                 <CardFooter className="flex justify-center border-t border-gray-100 pt-6">
                     <p className="text-sm text-gray-600">
-                        Don't have an account?{' '}
+                        Don&apos;t have an account?{' '}
                         <Link href="/auth/signup" className="text-blue-600 font-medium hover:underline focus:outline-none focus:underline">
                             Sign up
                         </Link>
