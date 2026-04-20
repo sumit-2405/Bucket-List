@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { Loader2 } from 'lucide-react';
+import Link from 'next/link';
 
 export default function LandingPage() {
   const { user, loginWithGoogle, loading } = useAuth();
@@ -89,6 +90,7 @@ export default function LandingPage() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.6 }}
+          className="space-y-4"
         >
           <Button
             size="lg"
@@ -103,6 +105,25 @@ export default function LandingPage() {
             </svg>
             Continue with Google
           </Button>
+
+          <div className="flex items-center justify-center pt-2 pb-2">
+            <div className="border-t border-gray-300 flex-grow"></div>
+            <span className="px-4 text-sm text-gray-500 font-medium">OR</span>
+            <div className="border-t border-gray-300 flex-grow"></div>
+          </div>
+
+          <div className="flex gap-4">
+            <Link href="/auth/login" className="w-full">
+              <Button size="lg" variant="outline" className="w-full h-14 text-base font-semibold border-2 border-zinc-200 hover:border-zinc-800 hover:bg-zinc-50 text-zinc-700 rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]">
+                Login
+              </Button>
+            </Link>
+            <Link href="/auth/signup" className="w-full">
+              <Button size="lg" className="w-full h-14 text-base font-semibold bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]">
+                Sign Up
+              </Button>
+            </Link>
+          </div>
         </motion.div>
       </motion.div>
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { account } from '@/lib/appwrite';
+import { account, ID } from '@/lib/appwrite';
 import { Models, OAuthProvider } from 'appwrite';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -9,6 +9,8 @@ interface AuthContextType {
     user: Models.User<Models.Preferences> | null;
     loading: boolean;
     loginWithGoogle: () => void;
+    loginWithEmail: (email: string, password: string) => Promise<void>;
+    signupWithEmail: (email: string, password: string, name: string) => Promise<void>;
     logout: () => Promise<void>;
 }
 
@@ -41,6 +43,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         );
     };
 
+    const loginWithEmail = async (email: string, password: string) => {
+        await account.createEmailPasswordSession(email, password);
+        await checkSession();
+    };
+
+    const signupWithEmail = async (email: string, password: string, name: string) => {
+        await account.create(ID.unique(), email, password, name);
+        await loginWithEmail(email, password);
+    };
+
     const logout = async () => {
         try {
             await account.deleteSession('current');
@@ -52,7 +64,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, loginWithGoogle, logout }}>
+        <AuthContext.Provider value={{ user, loading, loginWithGoogle, loginWithEmail, signupWithEmail, logout }}>
             {children}
         </AuthContext.Provider>
     );
